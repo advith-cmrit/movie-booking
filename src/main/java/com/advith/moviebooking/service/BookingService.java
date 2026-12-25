@@ -51,4 +51,7 @@ public class BookingService {
         booking.setBookedAt(LocalDateTime.now());
         return bookingRepository.save(booking);
     }
+    public List<Booking> getMyBookings(String userEmail) {
+        return bookingRepository.findByUserEmailOrderByIdDesc(userEmail);
+    }
 }

@@ -1,5 +1,6 @@
 package com.advith.moviebooking.controller;
 
+import java.util.List;
 import java.security.Principal;
 import com.advith.moviebooking.dto.BookingRequest;
 import com.advith.moviebooking.entity.Booking;
@@ -20,5 +21,9 @@ public class BookingController {
     @ResponseStatus(HttpStatus.CREATED)
     public Booking book(@Valid @RequestBody BookingRequest request, Principal principal) {
         return bookingService.book(request, principal.getName());
+    }
+    @GetMapping
+    public List<Booking> getMyBookings(Principal principal) {
+        return bookingService.getMyBookings(principal.getName());
     }
 }

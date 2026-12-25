@@ -79,6 +79,7 @@ function updateHeader() {
   $("who").textContent = user ? user.sub : "";
   $("loginBtn").hidden = !!user;
   $("logoutBtn").hidden = !user;
+  $("ticketsBtn").hidden = !user;
   $("adminBtn").hidden = user?.role !== "ADMIN"; // the server checks the role again
 }
 
@@ -258,24 +259,37 @@ $("bookBtn").addEventListener("click", () => {
     .finally(() => { $("bookBtn").disabled = picked.length === 0; });
 });
 
-function showTicket(booking) {
-  picked = [];
-  $("ticketMovie").textContent = booking.show.movie.title;
-  $("ticketCount").textContent = booking.seats.length;
-  $("ticketNo").textContent = "No. " + String(booking.id).padStart(5, "0");
-  const details = {
+function ticket(booking, note) {
+  const details = el("dl");
+  for (const [name, value] of Object.entries({
     "Show": when(booking.show.showTime),
     "Seats": booking.seats.map(s => s.seatNumber).join(", "),
     "Total": rupees(booking.totalAmount),
     "Booked by": booking.userEmail
-  };
-  $("ticketDetails").replaceChildren(...Object.entries(details).flatMap(([name, value]) => {
-    const dt = document.createElement("dt"), dd = document.createElement("dd");
-    dt.textContent = name;
-    dd.textContent = value;
-    return [dt, dd];
-  }));
+  })) details.append(el("dt", "", name), el("dd", "", value));
+
+  const main = el("div", "ticketMain");
+  main.append(el("p", "muted", note), el("h1", "", booking.show.movie.title), details);
+  const stub = el("div", "stub");
+  stub.append(el("span", "", "Admit"), el("strong", "", booking.seats.length),
+    el("span", "", "No. " + String(booking.id).padStart(5, "0")));
+  const box = el("div", "ticket");
+  box.append(main, stub);
+  return box;
+}
+
+function showTicket(booking) {
+  picked = [];
+  $("newTicket").replaceChildren(ticket(booking, "Booking confirmed"));
   openPage("ticketPage");
+}
+
+async function openTickets() {
+  const bookings = await api("/bookings");
+  $("tickets").replaceChildren(...bookings.map(b =>
+    ticket(b, new Date(b.show.showTime) > new Date() ? "Upcoming show" : "Past show")));
+  if (!bookings.length) $("tickets").textContent = "You have no tickets yet. Book a movie and it will appear here.";
+  openPage("ticketsPage");
 }
 
 // ---------- admin ----------
@@ -316,6 +330,7 @@ $("showForm").addEventListener("submit", event => {
 $("home").addEventListener("click", () => run(loadMovies));
 $("loginBtn").addEventListener("click", () => { say(""); openLogin(); });
 $("logoutBtn").addEventListener("click", () => run(async () => { logout(); await loadMovies(); }));
+$("ticketsBtn").addEventListener("click", () => run(openTickets));
 $("adminBtn").addEventListener("click", () => run(openAdmin));
 $("switchMode").addEventListener("click", () => { say(""); setMode(!registering); });
 document.querySelectorAll("[data-go]").forEach(button =>

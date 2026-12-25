@@ -11,6 +11,7 @@
     <button id="home" class="brand">Movie Ticket Booking</button>
     <nav>
       <span id="who"></span>
+      <button id="ticketsBtn" class="plain" hidden>My tickets</button>
       <button id="adminBtn" class="plain" hidden>Admin</button>
       <button id="loginBtn" class="plain">Log in</button>
       <button id="logoutBtn" class="plain" hidden>Log out</button>
@@ -63,18 +64,17 @@
 
     <!-- 4. Ticket after booking -->
     <section id="ticketPage" hidden>
-      <div class="ticket">
-        <div class="ticketMain">
-          <p class="muted">Booking confirmed</p>
-          <h1 id="ticketMovie"></h1>
-          <dl id="ticketDetails"></dl>
-        </div>
-        <div class="stub"><span>Admit</span><strong id="ticketCount"></strong><span id="ticketNo"></span></div>
-      </div>
+      <div id="newTicket"></div>
       <div class="actions">
         <button class="main" data-go="moviesPage">Back to movies</button>
         <button id="printBtn" class="plain">Print ticket</button>
       </div>
+    </section>
+
+    <!-- My tickets -->
+    <section id="ticketsPage" hidden>
+      <h1>My tickets</h1>
+      <div id="tickets"></div>
     </section>
 
     <!-- 5. Login and register -->
