@@ -58,8 +58,25 @@
       </p>
       <div class="bar">
         <p id="summary"></p>
-        <button id="bookBtn" class="main" disabled>Book seats</button>
+        <button id="bookBtn" class="main" disabled>Continue to payment</button>
       </div>
+    </section>
+
+    <!-- Demo payment -->
+    <section id="payPage" class="narrow panel" hidden>
+      <h1>Payment</h1>
+      <p class="demo">This is a demo. No real money is taken, so no card or UPI details are needed.</p>
+      <dl id="payDetails"></dl>
+      <form id="payForm">
+        <fieldset>
+          <legend>Pay with</legend>
+          <label class="choice"><input type="radio" name="method" value="UPI" checked> UPI</label>
+          <label class="choice"><input type="radio" name="method" value="card"> Card</label>
+          <label class="choice"><input type="radio" name="method" value="net banking"> Net banking</label>
+        </fieldset>
+        <button id="payBtn" class="main"></button>
+      </form>
+      <button id="cancelPay" class="plain">Cancel and go back to seats</button>
     </section>
 
     <!-- 4. Ticket after booking -->

@@ -247,26 +247,66 @@ $("bookBtn").addEventListener("click", () => {
     say("Log in to book your seats. Your choice is saved.");
     return;
   }
-  $("bookBtn").disabled = true; // stops double clicks
+  openPayment();
+});
+
+// ---------- demo payment ----------
+function fillDetails(list, details) {
+  list.replaceChildren(...Object.entries(details).flatMap(([name, value]) =>
+    [el("dt", "", name), el("dd", "", value)]));
+  return list;
+}
+
+function openPayment() {
+  say("");
+  const total = rupees(show.price * picked.length);
+  fillDetails($("payDetails"), {
+    "Movie": movie.title,
+    "Show": when(show.showTime),
+    "Seats": picked.join(", "),
+    "Total": total
+  });
+  $("payBtn").textContent = "Pay " + total;
+  openPage("payPage");
+}
+
+$("payForm").addEventListener("submit", event => {
+  event.preventDefault();
+  const method = event.target.method.value;
+  const label = $("payBtn").textContent;
+  $("payBtn").disabled = $("cancelPay").disabled = true; // stops double clicks
+  $("payBtn").textContent = "Processing payment";
   run(async () => {
+    await new Promise(done => setTimeout(done, 1500)); // pretend to wait for the bank
     try {
-      showTicket(await api("/bookings", { showId: show.id, seatNumbers: picked }));
+      const booking = await api("/bookings", { showId: show.id, seatNumbers: picked });
+      showTicket(booking, `Booking confirmed. Demo payment by ${method}`);
     } catch (e) {
-      if (e.status === 409) await loadSeats(); // show the latest seats
+      if (e.status === 409) { // show the latest seats
+        await loadSeats();
+        openPage("seatsPage");
+      }
       throw e;
     }
-  }, { 409: "Someone just booked one of those seats. Please choose again." })
-    .finally(() => { $("bookBtn").disabled = picked.length === 0; });
+  }, { 409: "Someone just booked one of those seats, so you were not charged. Please choose again." })
+    .finally(() => {
+      $("payBtn").disabled = $("cancelPay").disabled = false;
+      $("payBtn").textContent = label;
+    });
+});
+
+$("cancelPay").addEventListener("click", () => {
+  openPage("seatsPage"); // the chosen seats are still selected
+  say("Payment cancelled. Your seats are not booked yet.");
 });
 
 function ticket(booking, note) {
-  const details = el("dl");
-  for (const [name, value] of Object.entries({
+  const details = fillDetails(el("dl"), {
     "Show": when(booking.show.showTime),
     "Seats": booking.seats.map(s => s.seatNumber).join(", "),
     "Total": rupees(booking.totalAmount),
     "Booked by": booking.userEmail
-  })) details.append(el("dt", "", name), el("dd", "", value));
+  });
 
   const main = el("div", "ticketMain");
   main.append(el("p", "muted", note), el("h1", "", booking.show.movie.title), details);
@@ -278,9 +318,9 @@ function ticket(booking, note) {
   return box;
 }
 
-function showTicket(booking) {
+function showTicket(booking, note) {
   picked = [];
-  $("newTicket").replaceChildren(ticket(booking, "Booking confirmed"));
+  $("newTicket").replaceChildren(ticket(booking, note));
   openPage("ticketPage");
 }
 
