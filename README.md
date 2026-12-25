@@ -1,9 +1,9 @@
 # Movie Ticket Booking System
 
-A backend REST API to manage movies and shows and to book seats, with JWT login and protection against double booking.
+A full-stack web app to browse movies, choose seats and book tickets, with JWT login and protection against double booking.
 
 ## Tech Stack
-Java 21, Spring Boot, Spring Data JPA, Spring Security, JWT, MySQL, JUnit
+Java 21, Spring Boot, Spring Data JPA, Spring Security, JWT, MySQL, JUnit, HTML, CSS, JavaScript
 
 ## Features
 - Register and login with JWT; passwords stored as BCrypt hashes
@@ -31,3 +31,4 @@ Java 21, Spring Boot, Spring Data JPA, Spring Security, JWT, MySQL, JUnit
    app.jwt.secret=at_least_40_random_characters
    ```
 3. Run `MovieBookingApplication`
+4. 4. Open `http://localhost:8080`

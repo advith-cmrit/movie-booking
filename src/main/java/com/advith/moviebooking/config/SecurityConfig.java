@@ -34,6 +34,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers("/", "/index.html", "/style.css", "/app.js").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/movies/**", "/api/shows/**").permitAll()
                         .requestMatchers("/api/movies/**", "/api/shows/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
